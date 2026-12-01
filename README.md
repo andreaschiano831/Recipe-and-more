@@ -36,6 +36,7 @@ Tutto il resto è identico all'originale: studio d'inserimento con l'AI (foto, t
    | `SUPABASE_ANON_KEY` | chiave anon public |
    | `GROQ_API_KEY` | (facoltativa) la tua chiave Groq, valida per tutti gli account |
    | `CRON_SECRET` | (facoltativa) protegge `/api/keepalive` |
+   | `AI_KEY_SECRET` | (consigliata) una stringa lunga a caso: cifra la chiave Groq che ogni account incolla, così la brigata usa l’AI senza poter leggere la chiave. Senza, la chiave resta condivisa come prima |
 3. **Redeploy**.
 
 Facoltativo: in GitHub → *Settings → Secrets and variables → Actions → Variables* aggiungi `APP_URL` (l'indirizzo dell'app) per il keepalive di riserva.

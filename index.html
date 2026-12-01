@@ -7751,7 +7751,7 @@ function aiKeyShare(k){
 // salvataggio dal menu ≡ → AI: resta sul telefono e viene condivisa con gli altri dispositivi
 MDL_GROQ_SAVE=function(){
   var inp=document.getElementById('MDL_GROQ'),msg=document.getElementById('MDL_GROQ_MSG');var k=(inp&&inp.value||'').trim();if(!k)return;
-  if(!/^gsk_/.test(k)&&!confirm('La chiave Groq di solito inizia con «gsk_». Salvarla comunque?'))return;
+  if(!/^(gsk_|enc1\.)/.test(k)&&!confirm('La chiave Groq di solito inizia con «gsk_». Salvarla comunque?'))return;
   try{localStorage.setItem('groq_key',k);}catch(ex){}var ki=document.getElementById('aiKey');if(ki)ki.value=k;
   if(msg){msg.textContent='Salvata su questo dispositivo…';msg.style.color='#8B7A3A';}
   aiKeyShare(k).then(function(){if(msg)msg.textContent='✓ Salvata: vale su tutti i dispositivi';}).catch(function(){if(msg)msg.textContent='✓ Salvata su questo dispositivo (la condivido quando torna la connessione)';try{localStorage.setItem('groq_key_pending','1');}catch(e){}});
@@ -8649,5 +8649,6 @@ function aiTranslate(text,lang,onProg){
 <script src="/settings.js"></script>
 <script src="/prod.js"></script>
 <script src="/nav.js"></script>
+<script src="/aichiave.js"></script>
 </body>
 </html>
