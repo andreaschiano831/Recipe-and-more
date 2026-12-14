@@ -104,7 +104,7 @@
       v.onseeked = function () {
         try {
           var w = v.videoWidth, h = v.videoHeight;
-          if (w && h) { var s = Math.min(1, (n === 8 ? 1280 : 640) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); out.push(c); }
+          if (w && h) { var s = Math.min(1, (n >= 8 ? 1280 : 640) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); out.push(c); }
         } catch (e) {}
         i++; next();
       };
@@ -158,14 +158,26 @@
   }
   /* fotogramma più adatto come copertina: tra gli ultimi (il piatto finito), il più nitido e luminoso */
   function coverFrame(file) {
-    return grabFrames(file, 8).then(function (g) {
-      var F = g.frames.slice(-4); if (!F.length) return '';
-      var best = null, bs = -1;
-      F.forEach(function (c) {
+    // guarda l'INTERO video (tanti fotogrammi, non solo l'inizio o la fine): sceglie il più nitido,
+    // ben illuminato e con più colore — salta i quasi-neri e i quasi-bianchi (sfocati, titoli, stacchi)
+    return grabFrames(file, 16).then(function (g) {
+      var F = g.frames; if (!F.length) return '';
+      var best = null, bs = -1, N = F.length;
+      F.forEach(function (c, idx) {
         try {
-          var x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data, n = 0, lum = 0, edge = 0, prev = 0;
-          for (var i = 0; i < d.length; i += 16) { var l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; lum += l; edge += Math.abs(l - prev); prev = l; n++; }
-          lum /= n; edge /= n; var sc = edge * (lum > 40 && lum < 225 ? 1 : 0.4);
+          var x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data;
+          var n = 0, lum = 0, edge = 0, prev = 0, rS = 0, gS = 0, bS = 0;
+          for (var i = 0; i < d.length; i += 16) {
+            var r = d[i], gc = d[i + 1], b = d[i + 2];
+            var l = r * .3 + gc * .59 + b * .11; lum += l; edge += Math.abs(l - prev); prev = l;
+            rS += r; gS += gc; bS += b; n++;
+          }
+          lum /= n; edge /= n;
+          var rM = rS / n, gM = gS / n, bM = bS / n;
+          var col = (Math.abs(rM - gM) + Math.abs(gM - bM) + Math.abs(rM - bM)) / 3; // quanto colore (lontananza dal grigio)
+          var buono = lum > 35 && lum < 230 ? 1 : 0.25;                               // né buio né slavato
+          var avanti = 0.72 + 0.28 * (N > 1 ? idx / (N - 1) : 1);                      // leggera preferenza al piatto finito
+          var sc = (edge + col * 0.12) * buono * avanti;                              // nitidezza + un po' di colore
           if (sc > bs) { bs = sc; best = c; }
         } catch (e) { if (!best) best = c; }
       });
